@@ -102,15 +102,15 @@ function makeRulesEmbed(page) {
     .setTimestamp();
 }
 
-function makeRulesControls(page, userId) {
+function makeRulesControls(page) {
   const previous = new ButtonBuilder()
-    .setCustomId(`rules:page:${page - 1}:${userId}`)
+    .setCustomId(`rules:page:${page - 1}`)
     .setLabel("Precedente")
     .setEmoji("◀️")
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(page === 0);
   const next = new ButtonBuilder()
-    .setCustomId(`rules:page:${page + 1}:${userId}`)
+    .setCustomId(`rules:page:${page + 1}`)
     .setLabel("Successiva")
     .setEmoji("▶️")
     .setStyle(ButtonStyle.Primary)
@@ -227,7 +227,7 @@ function makeTicketWelcome(user, ticketType, context, details, evidence) {
 }
 
 async function openTicket(interaction, ticketType) {
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   if (!SUPPORT_ROLE_ID) {
     await interaction.editReply({
@@ -333,7 +333,6 @@ async function closeTicket(interaction) {
   if (!ownerId) {
     await interaction.followUp({
       embeds: [makeNotice("⚠️・Ticket non riconosciuto", "Questo canale non sembra essere un ticket CRONOSMC.", COLORS.warning)],
-      ephemeral: true,
     });
     return;
   }
@@ -346,7 +345,6 @@ async function closeTicket(interaction) {
   if (!isOwner && !isSupport) {
     await interaction.followUp({
       embeds: [makeNotice("🔒・Non puoi chiudere questo ticket", "Solo chi ha aperto il ticket o lo staff può chiuderlo.", COLORS.warning)],
-      ephemeral: true,
     });
     return;
   }
@@ -371,14 +369,13 @@ client.on("interactionCreate", async (interaction) => {
     if (interaction.commandName === "rules") {
       await interaction.reply({
         embeds: [makeRulesEmbed(0)],
-        components: makeRulesControls(0, interaction.user.id),
-        ephemeral: true,
+        components: makeRulesControls(0),
       });
       return;
     }
 
     if (interaction.commandName === "ban") {
-      await interaction.deferReply({ ephemeral: true });
+      await interaction.deferReply();
       const user = interaction.options.getUser("utente", true);
       const reason = interaction.options.getString("motivo", true).trim();
       const botMember = interaction.guild.members.me;
@@ -413,7 +410,7 @@ client.on("interactionCreate", async (interaction) => {
     }
 
     if (interaction.commandName === "ticket-panel") {
-      await interaction.deferReply({ ephemeral: true });
+      await interaction.deferReply();
       const channel = interaction.options.getChannel("canale", true);
       if (channel.type !== ChannelType.GuildText) {
         await interaction.editReply({
@@ -434,7 +431,6 @@ client.on("interactionCreate", async (interaction) => {
     if (!TICKET_TYPES[ticketType]) {
       await interaction.reply({
         embeds: [makeNotice("⚠️・Categoria non valida", "Riapri il pannello e seleziona una categoria valida.", COLORS.warning)],
-        ephemeral: true,
       });
       return;
     }
@@ -449,26 +445,17 @@ client.on("interactionCreate", async (interaction) => {
   }
 
   if (interaction.isButton() && interaction.customId.startsWith("rules:page:")) {
-    const [, , pageValue, ownerId] = interaction.customId.split(":");
-    if (ownerId !== interaction.user.id) {
-      await interaction.reply({
-        embeds: [makeNotice("📜・Regolamento personale", "Usa `/rules` per aprire il tuo regolamento privato.", COLORS.warning)],
-        ephemeral: true,
-      });
-      return;
-    }
-
+    const [, , pageValue] = interaction.customId.split(":");
     const page = Number(pageValue);
     if (!Number.isInteger(page) || page < 0 || page >= RULE_PAGES.length) {
       await interaction.reply({
         embeds: [makeNotice("⚠️・Pagina non valida", "Riapri il regolamento con `/rules`.", COLORS.warning)],
-        ephemeral: true,
       });
       return;
     }
     await interaction.update({
       embeds: [makeRulesEmbed(page)],
-      components: makeRulesControls(page, interaction.user.id),
+      components: makeRulesControls(page),
     });
     return;
   }
