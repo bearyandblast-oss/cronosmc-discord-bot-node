@@ -1,0 +1,17 @@
+{
+  "name": "cronosmc-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot Discord per CRONOSMC con regole, moderazione e ticket privati.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3"
+  }
+}
